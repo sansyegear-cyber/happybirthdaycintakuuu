@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday!</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: #200511; 
+            color: #fce3e7;
+            overflow-x: hidden;
+            text-align: center;
+            min-height: 100vh;
+        }
+
+        h1, h2, h3 { font-family: 'Playfair Display', serif; font-weight: 400; }
+
+        .subtitle {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            color: #7a5462;
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        /* --- ANIMASI SCROLL (MUNCUL PERLAHAN) --- */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 1s ease-out, transform 1s ease-out;
+        }
+        .fade-in.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* --- HALAMAN KADO (DIPERKUAT AGAR PASTI BISA DIKLIK) --- */
+        #gift-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100vh;
+            background-color: #200511;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 99999; /* Z-index maksimal agar tidak terhalang apapun */
+            transition: opacity 1s ease;
+            cursor: pointer;
+        }
+        .gift-img {
+            width: 160px;
+            cursor: pointer;
+            animation: bounce 2s infinite;
+            pointer-events: auto;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .tap-text {
+            margin-top: 25px;
+            font-size: 13px;
+            color: #7a5462;
+            letter-spacing: 2px;
+        }
+
+        /* --- KONTEN UTAMA --- */
+        #main-content {
+            display: none;
+            padding: 60px 20px;
+            max-width: 500px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 10;
+        }
+
+        .title-main { font-size: 2.8rem; line-height: 1.1; margin-bottom: 15px; color: #fdf0f3; }
+        .desc-main { font-size: 12px; color: #7a5462; line-height: 1.5; margin-bottom: 40px; padding: 0 10px; }
+
+        /* Bunga Berputar */
+        .spinning-flower { font-size: 40px; margin: 20px auto 10px; animation: spin 6s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        .discover-text { font-size: 9px; letter-spacing: 2px; color: #7a5462; text-transform: uppercase; margin-bottom: 50px; }
+
+        /* --- MUSIC PLAYER --- */
+        .music-player {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 0 auto 50px;
+            width: 100%;
+            backdrop-filter: blur(10px);
+        }
+        .album-art { width: 55px; height: 55px; border-radius: 6px; object-fit: cover; }
+        .player-info { flex-grow: 1; text-align: left; }
+        .song-title { font-size: 14px; font-weight: 500; color: #fff; margin-bottom: 3px; display: flex; align-items: center; gap: 5px; }
+        .song-artist { font-size: 12px; color: #a17887; margin-bottom: 8px;}
+        .progress-bar-container { display: flex; align-items: center; gap: 8px; font-size: 10px; color: #a17887; }
+        .progress-bar { flex-grow: 1; height: 4px; background: rgba(255,255,255,0.2); border-radius: 2px; position: relative; }
+        .progress-fill { width: 38%; height: 100%; background: #fff; border-radius: 2px; }
+        .play-btn { background: none; border: none; color: #fff; font-size: 24px; cursor: pointer; }
+
+        /* --- GLASS CARDS (EFEK KACA) --- */
+        .glass-card { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 20px; padding: 40px 25px; margin: 40px 0; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .glass-card h2 { font-size: 2rem; margin-bottom: 25px; }
+        .glass-card p { font-size: 14px; line-height: 1.7; color: #c9a3b1; margin-bottom: 15px; text-align: justify; }
+
+        /* --- GRID SIFAT --- */
+        .traits-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 30px 0; }
+        .trait-box { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 15px; padding: 25px 15px; }
+        .trait-emoji { font-size: 24px; margin-bottom: 10px; }
+        .trait-box h3 { font-size: 1.2rem; margin-bottom: 8px; color: #fff;}
+        .trait-box p { font-size: 12px; color: #a17887; line-height: 1.5;}
+
+        /* --- GARDEN (DENGAN TANGKAI & TOOLTIP) --- */
+        .garden-container { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; margin: 25px 0 10px; padding: 0 10px; }
+        .flower-item { display: flex; flex-direction: column; align-items: center; position: relative; cursor: pointer; }
+        .flower-emoji { font-size: 28px; z-index: 2; animation: float-emoji 3s ease-in-out infinite; }
+        .flower-item:nth-child(even) .flower-emoji { animation-delay: 1.5s; }
+        @keyframes float-emoji { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+        .stem { width: 3px; background: linear-gradient(to bottom, #4CAF50, #2E7D32); border-radius: 2px; margin-top: -5px; z-index: 1; }
+        
+        .flower-item::after {
+            content: attr(data-tooltip);
+            position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%);
+            background: rgba(255,255,255,0.08); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1);
+            padding: 8px 12px; border-radius: 8px; font-size: 10px; color: #fff;
+            white-space: pre-wrap; opacity: 0; pointer-events: none; transition: opacity 0.3s;
+            text-align: center; width: max-content; max-width: 150px; line-height: 1.5; z-index: 10;
+        }
+        .flower-item:hover::after, .flower-item:active::after, .flower-item.show-tooltip::after { opacity: 1; }
+        .garden-hint { font-size: 10px; color: #7a5462; font-style: italic; margin-bottom: 50px; }
+
+        /* --- FOTO (DIKUNCI 1 BARIS KE BAWAH / VERTIKAL) --- */
+        .photo-grid {
+            display: flex;
+            flex-direction: column; /* Mengubah arah susunan dari menyamping jadi ke bawah */
+            gap: 40px;
+            margin: 40px auto 80px;
+            max-width: 320px; /* Lebar dibatasi agar rapi di tengah */
+        }
+        .photo-item { display: flex; flex-direction: column; align-items: center; }
+        .photo-item img {
+            width: 100%;
+            aspect-ratio: 3/4;
+            object-fit: cover;
+            border-radius: 12px;
+            filter: grayscale(100%);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .photo-label { font-family: 'Playfair Display', serif; font-style: italic; color: #7a5462; margin-top: 15px; font-size: 1.3rem; }
+
+        /* --- FOOTER --- */
+        .footer { padding-bottom: 80px; }
+        .heart-pulse { font-size: 40px; margin: 20px 0; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
+
+        /* --- FLOATING MUSIC BUTTON --- */
+        .floating-music { position: fixed; bottom: 20px; right: 20px; width: 45px; height: 45px; background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 20px; z-index: 100; cursor: pointer; }
+
+        /* --- KELOPAK BUNGA JATUH FULLSCREEN --- */
+        .petal { position: fixed; top: -10%; z-index: 9999; pointer-events: none; animation: fall linear forwards; opacity: 0.5; }
+        @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <div id="gift-screen" onclick="openGift()">
+        <img src="https://em-content.zobj.net/source/apple/354/wrapped-gift_1f381.png" alt="Gift" class="gift-img" id="gift-box">
+        <div class="tap-text">✨ ketuk untuk membuka kado ✨</div>
+    </div>
+
+    <div id="main-content">
+        <p class="subtitle fade-in">sebuah senandung ulang tahun yang bersemi</p>
+        <h1 class="title-main fade-in">Selamat Ulang Tahun,<br>Segalaku</h1>
+        <p class="desc-main fade-in">Hari ini seluruh alam semesta merayakan hari di mana kamu lahir ke duniaku.</p>
+
+        <div class="spinning-flower fade-in">🌸</div>
+        <p class="discover-text fade-in">↓ TEMUKAN KEJUTAN ULANG TAHUNMU ↓</p>
+
+        <div class="music-player fade-in">
+            <img src="foto1.jpg" alt="Album" class="album-art">
+            <div class="player-info">
+                <div class="song-title">🎵 Nadin Amizah - Semua...</div>
+                <div class="song-artist">Dirayakan</div>
+                <div class="progress-bar-container">
+                    <span>1:58</span>
+                    <div class="progress-bar"><div class="progress-fill"></div></div>
+                    <span>5:11</span>
+                    <span>🔊</span>
+                </div>
+            </div>
+            <button class="play-btn" onclick="toggleAudio()" id="playBtn">▶</button>
+            <audio id="myAudio" loop>
+                <source src="lagu.mp3" type="audio/mpeg">
+            </audio>
+        </div>
+
+        <div class="glass-card fade-in">
+            <p class="subtitle">dari lubuk hatiku yang terdalam</p>
+            <h2>Hari ini adalah hari di mana dunia menjadi lebih indah.</h2>
+            <p>Hari di mana kamu lahir adalah hal terbaik yang pernah terjadi di dunia ini — dan padaku. Setiap tahun yang kuhabiskan bersamamu adalah anugerah yang tak pernah kusia-siakan. Kamu membuat hari-hari biasa terasa seperti keajaiban dan hari-hari ajaib terasa seperti mimpi.</p>
+            <p>Bunga-bunga ini adalah tanda kecil dari rasa cinta yang begitu besar yang aku bawa untukmu. Tidak ada buket di dunia ini yang cukup besar, tidak ada lagu yang cukup manis, tidak ada puisi yang cukup panjang — tetapi ketahuilah bahwa setiap bunga ini adalah milikmu. Selamat Ulang Tahun, cintaku 🎂</p>
+            <p class="subtitle" style="margin-top:20px; font-size:1rem;">- Milikmu, selalu & selamanya 🌹</p>
+        </div>
+
+        <p class="subtitle fade-in">seribu harapan ulang tahun</p>
+        <h2 class="fade-in" style="font-size: 1.8rem; margin-bottom:20px;">Apa Yang Aku Rayakan Tentangmu</h2>
+        <div class="traits-grid">
+            <div class="trait-box fade-in">
+                <div class="trait-emoji">🌹</div>
+                <h3>Senyummu</h3>
+                <p>Yang membuatku jatuh cinta, dan masih terus begitu, setiap harinya.</p>
+            </div>
+            <div class="trait-box fade-in">
+                <div class="trait-emoji">💫</div>
+                <h3>Jiwamu</h3>
+                <p>Langka, bercahaya, dan lebih berharga dari apa pun.</p>
+            </div>
+            <div class="trait-box fade-in">
+                <div class="trait-emoji">🌸</div>
+                <h3>Kebaikanmu</h3>
+                <p>Caramu mencintai dan peduli pada semua orang di sekitarmu.</p>
+            </div>
+            <div class="trait-box fade-in">
+                <div class="trait-emoji">✨</div>
+                <h3>Tawamu</h3>
+                <p>Suara favoritku di alam semesta. Semoga hari ini dipenuhi alasan untuk tertawa.</p>
+            </div>
+            <div class="trait-box fade-in">
+                <div class="trait-emoji">🌺</div>
+                <h3>Kekuatanmu</h3>
+                <p>Kamu melewati badai dengan sangat anggun. Aku mengagumimu setiap tahunnya.</p>
+            </div>
+            <div class="trait-box fade-in">
+                <div class="trait-emoji">💖</div>
+                <h3>Hanya Kamu</h3>
+                <p>Setiap versi dirimu, kamu adalah segalanya.</p>
+            </div>
+        </div>
+
+        <p class="subtitle fade-in">taman ulang tahunmu</p>
+        <h2 class="fade-in" style="font-size: 1.8rem;">Taman Yang Bersemi<br>Hanya Untukmu</h2>
+        
+        <div class="garden-container fade-in">
+            <div class="flower-item" data-tooltip="Mawar&#xa;Semoga cinta selalu mengelilingimu" onclick="toggleTooltip(this)">
+                <div class="flower-emoji">🌹</div><div class="stem" style="height: 45px;"></div>
+            </div>
+            <div class="flower-item" data-tooltip="Bunga Sakura&#xa;Semoga hari ini selembut dirimu" onclick="toggleTooltip(this)">
+                <div class="flower-emoji">🌸</div><div class="stem" style="height: 35px;"></div>
+            </div>
+            <div class="flower-item" data-tooltip="Teratai&#xa;Mekarlah dalam segala keagunganmu" onclick="toggleTooltip(this)">
+                <div class="flower-emoji">🪷</div><div class="stem" style="height: 30px;"></div>
+            </div>
+            <div class="flower-item" data-tooltip="Kembang Sepatu&#xa;Semoga gairah menerangi jalanmu" onclick="toggleTooltip(this)">
+                <div class="flower-emoji">🌺</div><div class="stem" style="height: 45px;"></div>
+            </div>
+            <div class="flower-item" data-tooltip="Aster&#xa;Semoga sukacita mengikutimu ke mana pun" onclick="toggleTooltip(this)">
+                <div class="flower-emoji">🌼</div><div class="stem" style="height: 35px;"></div>
+            </div>
+            <div class="flower-item" data-tooltip="Tulip&#xa;Cinta dan kebahagiaan yang sempurna" onclick="toggleTooltip(this)">
+                <div class="flower-emoji">🌷</div><div class="stem" style="height: 40px;"></div>
+            </div>
+            <div class="flower-item" data-tooltip="Bunga Matahari&#xa;Kamu adalah sinar matahariku" onclick="toggleTooltip(this)">
+                <div class="flower-emoji">🌻</div><div class="stem" style="height: 50px;"></div>
+            </div>
+        </div>
+        <p class="garden-hint fade-in">✨ sentuh setiap bunga - ada harapan ulang tahun di dalamnya ✨</p>
+
+        <p class="subtitle fade-in" style="margin-top: 40px;">terekam dalam waktu</p>
+        <h2 class="fade-in" style="font-size: 1.8rem;">Foto-foto Indahmu</h2>
+        
+        <div class="photo-grid">
+            <div class="photo-item fade-in">
+                <img src="foto1.jpg" alt="Foto1">
+                <p class="photo-label">kamu</p>
+            </div>
+            <div class="photo-item fade-in">
+                <img src="foto2.jpg" alt="Foto2">
+                <p class="photo-label">itu</p>
+            </div>
+            <div class="photo-item fade-in">
+                <img src="foto3.jpg" alt="Foto3">
+                <p class="photo-label">sangat</p>
+            </div>
+            <div class="photo-item fade-in">
+                <img src="foto4.jpg" alt="Foto4">
+                <p class="photo-label">cantik</p>
+            </div>
+        </div>
+
+        <div class="footer fade-in">
+            <p class="subtitle">selamat ulang tahun, cintaku 🎂</p>
+            <h2 style="font-size: 2rem; margin-bottom: 20px;">Kamu Dicintai<br>Lebih Dari Yang Kamu Tahu</h2>
+            <p style="font-size: 13px; color: #c9a3b1; line-height: 1.7; text-align: justify; margin: 0 10px 20px;">
+                Di hari indah yang sepenuhnya milikmu ini — aku ingin kamu tahu bahwa mencintaimu adalah petualangan terhebat dalam hidupku. Setiap tahun bersamamu adalah hadiah yang sangat kuhargai. Setiap tawa, setiap momen, setiap detak jantung yang tenang di sampingmu. Ini untukmu, hari ini dan setiap hari setelahnya. Selamat Ulang Tahun, cintaku 🌸
+            </p>
+            <div class="heart-pulse">💗</div>
+            <p style="font-size: 11px; color: #7a5462; margin-top: 10px; font-style: italic;">Dibuat dengan cinta tanpa akhir, hanya untukmu 🌸</p>
+        </div>
+    </div>
+
+    <div class="floating-music" onclick="toggleAudio()">
+        🎵
+    </div>
+
+    <script>
+        let isPlaying = false;
+        let audio = document.getElementById("myAudio");
+        let playBtn = document.getElementById("playBtn");
+        let isFirstPlay = true; 
+
+        // SCRIPT BUKA KADO ANTI-MACET
+        function openGift() {
+            try {
+                document.getElementById('gift-box').src = "https://em-content.zobj.net/source/apple/354/bouquet_1f490.png";
+                document.querySelector('.tap-text').style.display = "none";
+            } catch(e) {}
+            
+            setTimeout(() => {
+                try { document.getElementById('gift-screen').style.opacity = '0'; } catch(e) {}
+                
+                setTimeout(() => {
+                    try {
+                        document.getElementById('gift-screen').style.display = 'none';
+                        document.getElementById('main-content').style.display = 'block';
+                        
+                        toggleAudio();
+                        startPetalRain();
+                        initScrollAnimation();
+                    } catch(err) { console.log(err); }
+                }, 800);
+            }, 500);
+        }
+
+        function toggleAudio() {
+            if (isPlaying) {
+                audio.pause();
+                playBtn.innerHTML = "▶";
+                isPlaying = false;
+            } else {
+                if(isFirstPlay) {
+                    audio.currentTime = 118; // Mulai di menit 1:58
+                    isFirstPlay = false;
+                }
+                audio.play().catch(e => console.log("Autoplay ditahan browser"));
+                playBtn.innerHTML = "⏸"; 
+                isPlaying = true;
+            }
+        }
+
+        function startPetalRain() {
+            const symbols = ['🌸', '🌺', '🌷', '✨', '🤍']; 
+            setInterval(() => {
+                const petal = document.createElement('div');
+                petal.classList.add('petal');
+                petal.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+                
+                petal.style.left = Math.random() * 100 + 'vw';
+                petal.style.fontSize = (Math.random() * 12 + 10) + 'px';
+                
+                const duration = Math.random() * 8 + 6;
+                petal.style.animationDuration = duration + 's';
+                
+                document.body.appendChild(petal);
+                setTimeout(() => petal.remove(), duration * 1000);
+            }, 300);
+        }
+
+        function initScrollAnimation() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('show');
+                    }
+                });
+            }, { threshold: 0.1 }); 
+
+            const hiddenElements = document.querySelectorAll('.fade-in');
+            hiddenElements.forEach((el) => observer.observe(el));
+        }
+
+        function toggleTooltip(element) {
+            const allFlowers = document.querySelectorAll('.flower-item');
+            allFlowers.forEach(f => {
+                if(f !== element) f.classList.remove('show-tooltip');
+            });
+            element.classList.toggle('show-tooltip');
+            setTimeout(() => {
+                element.classList.remove('show-tooltip');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
